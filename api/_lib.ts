@@ -2,6 +2,7 @@
 // and by the Vercel serverless functions in this folder.
 // Files starting with "_" are not exposed as routes by Vercel.
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
+import { faqReply } from "./_faq.js";
 
 export interface ApiResult {
   status: number;
@@ -90,15 +91,8 @@ export async function handleChat(raw: unknown): Promise<ApiResult> {
 
   const ai = createAiClient();
   if (!ai) {
-    return {
-      status: 503,
-      body: {
-        error:
-          lang === "tr"
-            ? "Yapay zeka danışmanı şu anda yapılandırılmamış. Doğrudan 0544 106 57 56 numarasından randevu alabilirsiniz."
-            : "ИИ-консьерж временно недоступен: не настроен ключ API. Вы можете записаться напрямую по телефону 0544 106 57 56.",
-      },
-    };
+    // No Gemini key: answer from the built-in studio FAQ instead.
+    return { status: 200, body: { reply: faqReply(message, lang) } };
   }
 
   try {
@@ -151,15 +145,8 @@ export async function handleChat(raw: unknown): Promise<ApiResult> {
     const errMessage =
       error instanceof Error ? error.message : "Unknown Gemini API error";
     console.error("Gemini chat error:", errMessage);
-    return {
-      status: 500,
-      body: {
-        error:
-          lang === "tr"
-            ? "Danışman yanıt verirken bir hata oluştu. Lütfen tekrar deneyin veya 0544 106 57 56 numarasını arayın."
-            : "Ошибка при обращении к ИИ-консьержу. Попробуйте снова или позвоните по номеру 0544 106 57 56.",
-      },
-    };
+    // Gemini failed: fall back to the built-in FAQ so the guest still gets an answer.
+    return { status: 200, body: { reply: faqReply(message, lang) } };
   }
 }
 
