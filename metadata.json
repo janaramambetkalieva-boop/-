@@ -1,0 +1,6 @@
+{
+  "name": "Mehmet Katlanc Barbershop",
+  "description": "Премиальный мужской барбершоп Mehmet Katlanc в Окурджаларе, Аланья. Стрижки, моделирование бороды, королевское бритьё и ИИ-консьерж на русском и турецком языках.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
