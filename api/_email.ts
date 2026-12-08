@@ -103,31 +103,35 @@ function buildEmail(b: PaidBooking): { subject: string; html: string; text: stri
   return { subject, html, text };
 }
 
-/** Sends the confirmation. Returns true if Resend accepted at least one e-mail. */
-export async function sendPaidBookingEmails(b: PaidBooking): Promise<boolean> {
+export type EmailResult = "sent" | "not_configured" | "no_email" | "failed";
+
+/** Sends the confirmation to the customer (and the studio copy, if configured). */
+export async function sendPaidBookingEmails(b: PaidBooking): Promise<EmailResult> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   if (!apiKey) {
     console.warn("RESEND_API_KEY is not set; skipping confirmation e-mail.");
-    return false;
+    return "not_configured";
+  }
+  if (!isEmail(b.customerEmail)) {
+    console.warn("No customer e-mail for booking", b.reference);
+    return "no_email";
   }
   const from = process.env.RESEND_FROM?.trim() || DEFAULT_FROM;
   const notify = process.env.RESEND_NOTIFY_EMAIL?.trim();
 
   const { subject, html, text } = buildEmail(b);
-  const messages: { to: string; subject: string }[] = [];
-  if (isEmail(b.customerEmail)) messages.push({ to: b.customerEmail, subject });
+  const messages: { to: string; subject: string; customer: boolean }[] = [
+    { to: b.customerEmail, subject, customer: true },
+  ];
   if (isEmail(notify) && notify !== b.customerEmail) {
     messages.push({
       to: notify,
       subject: `${b.lang === "tr" ? "Yeni ödenmiş randevu" : "Новая оплаченная запись"}: ${b.reference} · ${b.serviceTitle} · ${b.date} ${b.time}`,
+      customer: false,
     });
   }
-  if (messages.length === 0) {
-    console.warn("No recipient e-mail for booking", b.reference);
-    return false;
-  }
 
-  let sent = false;
+  let customerSent = false;
   for (const m of messages) {
     try {
       const response = await fetch("https://api.resend.com/emails", {
@@ -145,13 +149,13 @@ export async function sendPaidBookingEmails(b: PaidBooking): Promise<boolean> {
         }),
       });
       if (response.ok) {
-        sent = true;
+        if (m.customer) customerSent = true;
       } else {
-        console.error("Resend error:", response.status, await response.text());
+        console.error("Resend error:", response.status, m.to, await response.text());
       }
     } catch (error: unknown) {
       console.error("Resend request failed:", error instanceof Error ? error.message : error);
     }
   }
-  return sent;
+  return customerSent ? "sent" : "failed";
 }

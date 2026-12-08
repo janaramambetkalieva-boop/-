@@ -35,6 +35,8 @@ export function BookingAndMapSection({
 
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
+  const [emailInfo, setEmailInfo] = useState<string | null>(null);
   const [serviceId, setServiceId] = useState(selectedServiceId || SERVICES[0].id);
   const [date, setDate] = useState(getTodayDateString());
   const [time, setTime] = useState("15:30");
@@ -85,6 +87,8 @@ export function BookingAndMapSection({
           serviceId?: string | null;
           name?: string;
           phone?: string;
+          email?: string;
+          emailStatus?: "sent" | "already_sent" | "not_configured" | "no_email" | "failed";
           date?: string;
           time?: string;
         };
@@ -101,6 +105,30 @@ export function BookingAndMapSection({
         }
         setName(data.name ?? "");
         setPhone(data.phone ?? "");
+        setEmail(data.email ?? "");
+        const to = data.email ?? "";
+        const tr = lang === "tr";
+        switch (data.emailStatus) {
+          case "sent":
+          case "already_sent":
+            setEmailInfo(tr ? `Onay e-postası gönderildi: ${to}` : `Письмо с подтверждением отправлено на ${to}`);
+            break;
+          case "not_configured":
+            setEmailInfo(tr ? "E-posta gönderimi yapılandırılmamış." : "Отправка писем не настроена на сервере.");
+            break;
+          case "no_email":
+            setEmailInfo(tr ? "E-posta adresi belirtilmedi." : "Email не указан, письмо не отправлено.");
+            break;
+          case "failed":
+            setEmailInfo(
+              tr
+                ? `E-posta gönderilemedi: ${to}. Rezervasyonunuz geçerlidir.`
+                : `Не удалось отправить письмо на ${to}. Запись при этом действительна.`
+            );
+            break;
+          default:
+            setEmailInfo(null);
+        }
         if (data.date) setDate(data.date);
         if (data.time) setTime(data.time);
         setPaidAmount(data.amountTry ?? null);
@@ -147,6 +175,14 @@ export function BookingAndMapSection({
   const handlePayOnline = async () => {
     setError(null);
     if (!validateForm()) return;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      setError(
+        lang === "tr"
+          ? "Online ödeme için onay gönderebilmemiz adına geçerli bir e-posta girin."
+          : "Для онлайн-оплаты укажите корректный email — на него придёт подтверждение."
+      );
+      return;
+    }
 
     setPaying(true);
     try {
@@ -157,6 +193,7 @@ export function BookingAndMapSection({
           serviceId: selectedService.id,
           name: name.trim(),
           phone: phone.trim(),
+          email: email.trim(),
           date,
           time,
           notes: notes.trim(),
@@ -297,6 +334,9 @@ export function BookingAndMapSection({
                           {paidAmount.toLocaleString(lang === "tr" ? "tr-TR" : "ru-RU")} ₺
                         </span>
                       </div>
+                      {emailInfo && (
+                        <div className="text-xs text-[#A39D91]">{emailInfo}</div>
+                      )}
                     </>
                   )}
                 </div>
@@ -317,6 +357,7 @@ export function BookingAndMapSection({
                     onClick={() => {
                       setConfirmedRef(null);
                       setPaidAmount(null);
+                      setEmailInfo(null);
                       setNotes("");
                     }}
                     className="px-4 py-3 text-xs font-medium text-[#C8C2B6] border border-white/15 rounded-sm hover:text-[#F4F1EA] hover:border-white/30 transition-colors cursor-pointer"
@@ -363,6 +404,26 @@ export function BookingAndMapSection({
                       className="w-full px-3.5 py-2.5 text-sm bg-[#09090B] border border-white/15 rounded-sm text-[#F4F1EA] placeholder:text-[#6B665D] focus:outline-none focus:border-[#D4AF37] transition-colors tabular-nums"
                     />
                   </div>
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="booking-email"
+                    className="block text-xs font-medium text-[#C8C2B6] mb-2"
+                  >
+                    {lang === "tr"
+                      ? "E-posta (online ödeme onayı için)"
+                      : "Email (для подтверждения онлайн-оплаты)"}
+                  </label>
+                  <input
+                    id="booking-email"
+                    type="email"
+                    autoComplete="email"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="name@example.com"
+                    className="w-full px-3.5 py-2.5 text-sm bg-[#09090B] border border-white/15 rounded-sm text-[#F4F1EA] placeholder:text-[#6B665D] focus:outline-none focus:border-[#D4AF37] transition-colors"
+                  />
                 </div>
 
                 <div>

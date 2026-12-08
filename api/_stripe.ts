@@ -2,7 +2,7 @@
 // Uses the Stripe REST API directly, so no extra npm dependency is needed.
 // Files starting with "_" are not exposed as routes by Vercel.
 import type { ApiResult } from "./_lib.js";
-import { sendPaidBookingEmails } from "./_email.js";
+import { sendPaidBookingEmails, type EmailResult } from "./_email.js";
 
 type Lang = "ru" | "tr";
 
@@ -39,11 +39,14 @@ interface CheckoutRequestBody {
   serviceId?: string;
   name?: string;
   phone?: string;
+  email?: string;
   date?: string;
   time?: string;
   notes?: string;
   lang?: Lang;
 }
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function msg(lang: Lang, ru: string, tr: string): string {
   return lang === "tr" ? tr : ru;
@@ -79,6 +82,8 @@ export async function createCheckout(raw: unknown, origin: string): Promise<ApiR
   const lang: Lang = body.lang === "tr" ? "tr" : "ru";
   const name = typeof body.name === "string" ? body.name.trim().slice(0, 100) : "";
   const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
+  const emailRaw = typeof body.email === "string" ? body.email.trim().slice(0, 200) : "";
+  const email = EMAIL_RE.test(emailRaw) ? emailRaw : "";
   const date = typeof body.date === "string" ? body.date.trim().slice(0, 20) : "";
   const time = typeof body.time === "string" ? body.time.trim().slice(0, 10) : "";
   const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 400) : "";
@@ -136,6 +141,11 @@ export async function createCheckout(raw: unknown, origin: string): Promise<ApiR
   params.set("metadata[date]", date);
   params.set("metadata[time]", time);
   if (notes) params.set("metadata[notes]", notes);
+  if (email) {
+    // Pre-fills the e-mail on the Stripe page; the confirmation goes to this address.
+    params.set("customer_email", email);
+    params.set("metadata[email]", email);
+  }
   params.set("metadata[lang]", lang);
 
   try {
@@ -171,22 +181,29 @@ export async function createCheckout(raw: unknown, origin: string): Promise<ApiR
 
 // Sends the Resend confirmation e-mail once per payment. The "sent" flag is kept
 // in the PaymentIntent's metadata, so reloading the success page does not resend.
+type ConfirmationStatus = EmailResult | "already_sent";
+
+function customerEmailOf(session: Record<string, any>, meta: Record<string, string>): string | null {
+  return meta.email || session.customer_details?.email || session.customer_email || null;
+}
+
 async function sendConfirmationOnce(
   key: string,
   session: Record<string, any>,
   meta: Record<string, string>
-): Promise<void> {
+): Promise<ConfirmationStatus> {
   try {
     const paymentIntentId =
       typeof session.payment_intent === "string" ? session.payment_intent : null;
-    if (!paymentIntentId) return;
+    if (!paymentIntentId) return "failed";
 
     const pi = await stripeRequest(
       key,
       "GET",
       `payment_intents/${encodeURIComponent(paymentIntentId)}`
     );
-    if (!pi.ok || pi.data?.metadata?.confirmation_email_sent === "true") return;
+    if (!pi.ok) return "failed";
+    if (pi.data?.metadata?.confirmation_email_sent === "true") return "already_sent";
 
     const lang: Lang = meta.lang === "tr" ? "tr" : "ru";
     const service = meta.serviceId ? SERVICE_PRICES[meta.serviceId] : undefined;
@@ -200,10 +217,10 @@ async function sendConfirmationOnce(
       time: meta.time ?? "",
       notes: meta.notes ?? "",
       lang,
-      customerEmail: session.customer_details?.email ?? null,
+      customerEmail: customerEmailOf(session, meta),
     });
 
-    if (sent) {
+    if (sent === "sent") {
       const params = new URLSearchParams();
       params.set("metadata[confirmation_email_sent]", "true");
       await stripeRequest(
@@ -213,9 +230,11 @@ async function sendConfirmationOnce(
         params
       );
     }
+    return sent;
   } catch (error: unknown) {
     // E-mail problems must never break the payment confirmation page.
     console.error("Confirmation e-mail failed:", error instanceof Error ? error.message : error);
+    return "failed";
   }
 }
 
@@ -237,9 +256,8 @@ export async function checkoutStatus(sessionId: string | null): Promise<ApiResul
       return { status: 404, body: { error: "Session not found" } };
     }
     const meta = (data.metadata || {}) as Record<string, string>;
-    if (data.payment_status === "paid") {
-      await sendConfirmationOnce(key, data, meta);
-    }
+    const emailStatus =
+      data.payment_status === "paid" ? await sendConfirmationOnce(key, data, meta) : null;
     return {
       status: 200,
       body: {
@@ -249,6 +267,8 @@ export async function checkoutStatus(sessionId: string | null): Promise<ApiResul
         serviceId: meta.serviceId ?? null,
         name: meta.name ?? "",
         phone: meta.phone ?? "",
+        email: customerEmailOf(data, meta) ?? "",
+        emailStatus,
         date: meta.date ?? "",
         time: meta.time ?? "",
       },
