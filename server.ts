@@ -3,6 +3,7 @@ import express from "express";
 import path from "path";
 import { fileURLToPath } from "url";
 import { handleBooking, handleChat } from "./api/_lib.js";
+import { checkoutStatus, createCheckout } from "./api/_stripe.js";
 
 // Local dev / self-hosted server. On Vercel the same API logic runs
 // as serverless functions from the api/ folder instead of this file.
@@ -28,6 +29,19 @@ async function startServer() {
 
   app.post("/api/bookings", (req, res) => {
     const result = handleBooking(req.body);
+    res.status(result.status).json(result.body);
+  });
+
+  app.post("/api/checkout", async (req, res) => {
+    const origin = `${req.protocol}://${req.get("host")}`;
+    const result = await createCheckout(req.body, origin);
+    res.status(result.status).json(result.body);
+  });
+
+  app.get("/api/checkout-status", async (req, res) => {
+    const sessionId =
+      typeof req.query.session_id === "string" ? req.query.session_id : null;
+    const result = await checkoutStatus(sessionId);
     res.status(result.status).json(result.body);
   });
 

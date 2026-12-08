@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { CheckCircle2, ExternalLink, MapPin, Phone, Clock } from "lucide-react";
+import { CheckCircle2, CreditCard, ExternalLink, MapPin, Phone, Clock } from "lucide-react";
 import { COPY, SERVICES, STUDIO_INFO, type Language } from "../data/content";
 
 interface BookingAndMapSectionProps {
@@ -42,6 +42,8 @@ export function BookingAndMapSection({
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [confirmedRef, setConfirmedRef] = useState<string | null>(null);
+  const [paying, setPaying] = useState(false);
+  const [paidAmount, setPaidAmount] = useState<number | null>(null);
 
   useEffect(() => {
     if (selectedServiceId) {
@@ -49,20 +51,85 @@ export function BookingAndMapSection({
     }
   }, [selectedServiceId]);
 
+  // Returning from Stripe Checkout: verify the session on the server and show the result.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const payment = params.get("payment");
+    if (!payment) return;
+
+    const cleanUrl = () =>
+      window.history.replaceState(null, "", `${window.location.pathname}#booking`);
+
+    if (payment === "cancelled") {
+      setError(
+        lang === "tr"
+          ? "Ödeme iptal edildi. Tekrar deneyebilir veya ödemesiz randevu alabilirsiniz."
+          : "Оплата отменена. Можно попробовать снова или записаться без оплаты."
+      );
+      cleanUrl();
+      return;
+    }
+
+    const sessionId = params.get("session_id");
+    if (payment !== "success" || !sessionId) return;
+
+    void (async () => {
+      try {
+        const response = await fetch(
+          `/api/checkout-status?session_id=${encodeURIComponent(sessionId)}`
+        );
+        const data = (await response.json()) as {
+          paid?: boolean;
+          amountTry?: number | null;
+          reference?: string | null;
+          serviceId?: string | null;
+          name?: string;
+          phone?: string;
+          date?: string;
+          time?: string;
+        };
+        if (!response.ok || !data.paid || !data.reference) {
+          setError(
+            lang === "tr"
+              ? "Ödeme doğrulanamadı. Lütfen 0544 106 57 56 numarasını arayın."
+              : "Не удалось подтвердить оплату. Пожалуйста, позвоните 0544 106 57 56."
+          );
+          return;
+        }
+        if (data.serviceId && SERVICES.some((s) => s.id === data.serviceId)) {
+          setServiceId(data.serviceId);
+        }
+        setName(data.name ?? "");
+        setPhone(data.phone ?? "");
+        if (data.date) setDate(data.date);
+        if (data.time) setTime(data.time);
+        setPaidAmount(data.amountTry ?? null);
+        setConfirmedRef(data.reference);
+        document.getElementById("booking")?.scrollIntoView();
+      } catch {
+        setError(
+          lang === "tr"
+            ? "Ödeme durumu kontrol edilemedi. Lütfen 0544 106 57 56 numarasını arayın."
+            : "Не удалось проверить оплату. Пожалуйста, позвоните 0544 106 57 56."
+        );
+      } finally {
+        cleanUrl();
+      }
+    })();
+    // Runs once on page load after the Stripe redirect.
+  }, []);
+
   const selectedService =
     SERVICES.find((item) => item.id === serviceId) ?? SERVICES[0];
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    setError(null);
-
+  const validateForm = (): boolean => {
     if (name.trim().length < 2) {
       setError(
         lang === "tr"
           ? "Lütfen en az 2 karakterlik adınızı girin."
           : "Пожалуйста, введите имя (минимум 2 символа)."
       );
-      return;
+      return false;
     }
 
     const digitsOnly = phone.replace(/\D/g, "");
@@ -72,8 +139,56 @@ export function BookingAndMapSection({
           ? "Lütfen geçerli bir telefon numarası girin."
           : "Пожалуйста, укажите корректный номер телефона."
       );
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const handlePayOnline = async () => {
+    setError(null);
+    if (!validateForm()) return;
+
+    setPaying(true);
+    try {
+      const response = await fetch("/api/checkout", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          serviceId: selectedService.id,
+          name: name.trim(),
+          phone: phone.trim(),
+          date,
+          time,
+          notes: notes.trim(),
+          lang,
+        }),
+      });
+      const data = (await response.json()) as { url?: string; error?: string };
+      if (!response.ok || !data.url) {
+        setError(
+          data.error ||
+            (lang === "tr"
+              ? "Ödeme sayfası açılamadı. Lütfen tekrar deneyin."
+              : "Не удалось открыть страницу оплаты. Попробуйте ещё раз.")
+        );
+        setPaying(false);
+        return;
+      }
+      window.location.href = data.url;
+    } catch {
+      setError(
+        lang === "tr"
+          ? "Sunucuya bağlanılamadı. Lütfen 0544 106 57 56 numarasını arayın."
+          : "Ошибка соединения с сервером. Вы можете позвонить по номеру 0544 106 57 56."
+      );
+      setPaying(false);
+    }
+  };
+
+  const handleSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    setError(null);
+    if (!validateForm()) return;
 
     setSubmitting(true);
     try {
@@ -168,6 +283,22 @@ export function BookingAndMapSection({
                   <div className="text-xs text-[#A39D91] tabular-nums">
                     {date} · {time} · {name} ({phone})
                   </div>
+                  {paidAmount !== null && (
+                    <>
+                      <div className="h-px bg-white/10" />
+                      <div className="flex items-center justify-between text-sm">
+                        <span className="inline-flex items-center gap-2 text-[#9E978B]">
+                          <CreditCard className="w-4 h-4 text-[#D4AF37]" />
+                          {lang === "tr"
+                            ? "Online ödendi (test modu)"
+                            : "Оплачено онлайн (тестовый режим)"}
+                        </span>
+                        <span className="font-semibold text-[#E8C872] tabular-nums">
+                          {paidAmount.toLocaleString(lang === "tr" ? "tr-TR" : "ru-RU")} ₺
+                        </span>
+                      </div>
+                    </>
+                  )}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3">
@@ -185,6 +316,7 @@ export function BookingAndMapSection({
                     type="button"
                     onClick={() => {
                       setConfirmedRef(null);
+                      setPaidAmount(null);
                       setNotes("");
                     }}
                     className="px-4 py-3 text-xs font-medium text-[#C8C2B6] border border-white/15 rounded-sm hover:text-[#F4F1EA] hover:border-white/30 transition-colors cursor-pointer"
@@ -324,11 +456,34 @@ export function BookingAndMapSection({
 
                 <button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || paying}
                   className="w-full px-6 py-3.5 text-sm font-semibold bg-[#D4AF37] text-[#09090B] rounded-sm hover:bg-[#E8C872] disabled:opacity-60 transition-colors cursor-pointer"
                 >
                   {submitting ? t.form.submitting : t.form.submit}
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => void handlePayOnline()}
+                  disabled={submitting || paying}
+                  className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-sm font-semibold text-[#E8C872] border border-[#D4AF37]/60 rounded-sm hover:bg-[#D4AF37]/10 disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  <CreditCard className="w-4 h-4 shrink-0" />
+                  <span>
+                    {paying
+                      ? lang === "tr"
+                        ? "Ödeme sayfası açılıyor..."
+                        : "Открываем страницу оплаты..."
+                      : lang === "tr"
+                        ? `Randevu al ve online öde — ${selectedService.priceTry.toLocaleString("tr-TR")} ₺`
+                        : `Записаться и оплатить онлайн — ${selectedService.priceTry.toLocaleString("ru-RU")} ₺`}
+                  </span>
+                </button>
+                <p className="text-[11px] text-[#7D776C] text-center">
+                  {lang === "tr"
+                    ? "Stripe test modu: gerçek ödeme alınmaz. Test kartı 4242 4242 4242 4242."
+                    : "Тестовый режим Stripe: реальные деньги не списываются. Тестовая карта 4242 4242 4242 4242."}
+                </p>
               </form>
             )}
           </div>
