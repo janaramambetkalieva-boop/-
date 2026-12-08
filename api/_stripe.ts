@@ -2,6 +2,7 @@
 // Uses the Stripe REST API directly, so no extra npm dependency is needed.
 // Files starting with "_" are not exposed as routes by Vercel.
 import type { ApiResult } from "./_lib.js";
+import { sendPaidBookingEmails } from "./_email.js";
 
 type Lang = "ru" | "tr";
 
@@ -168,6 +169,56 @@ export async function createCheckout(raw: unknown, origin: string): Promise<ApiR
   }
 }
 
+// Sends the Resend confirmation e-mail once per payment. The "sent" flag is kept
+// in the PaymentIntent's metadata, so reloading the success page does not resend.
+async function sendConfirmationOnce(
+  key: string,
+  session: Record<string, any>,
+  meta: Record<string, string>
+): Promise<void> {
+  try {
+    const paymentIntentId =
+      typeof session.payment_intent === "string" ? session.payment_intent : null;
+    if (!paymentIntentId) return;
+
+    const pi = await stripeRequest(
+      key,
+      "GET",
+      `payment_intents/${encodeURIComponent(paymentIntentId)}`
+    );
+    if (!pi.ok || pi.data?.metadata?.confirmation_email_sent === "true") return;
+
+    const lang: Lang = meta.lang === "tr" ? "tr" : "ru";
+    const service = meta.serviceId ? SERVICE_PRICES[meta.serviceId] : undefined;
+    const sent = await sendPaidBookingEmails({
+      reference: meta.reference ?? session.client_reference_id ?? "",
+      serviceTitle: service ? service.title[lang] : meta.serviceId ?? "",
+      amountTry: typeof session.amount_total === "number" ? session.amount_total / 100 : null,
+      name: meta.name ?? "",
+      phone: meta.phone ?? "",
+      date: meta.date ?? "",
+      time: meta.time ?? "",
+      notes: meta.notes ?? "",
+      lang,
+      customerEmail: session.customer_details?.email ?? null,
+    });
+
+    if (sent) {
+      const params = new URLSearchParams();
+      params.set("metadata[confirmation_email_sent]", "true");
+      await stripeRequest(
+        key,
+        "POST",
+        `payment_intents/${encodeURIComponent(paymentIntentId)}`,
+        params
+      );
+    }
+  } catch (error: unknown) {
+    // E-mail problems must never break the payment confirmation page.
+    console.error("Confirmation e-mail failed:", error instanceof Error ? error.message : error);
+  }
+}
+
 export async function checkoutStatus(sessionId: string | null): Promise<ApiResult> {
   if (!sessionId || !/^cs_test_[A-Za-z0-9_]+$/.test(sessionId)) {
     return { status: 400, body: { error: "Invalid session id" } };
@@ -186,6 +237,9 @@ export async function checkoutStatus(sessionId: string | null): Promise<ApiResul
       return { status: 404, body: { error: "Session not found" } };
     }
     const meta = (data.metadata || {}) as Record<string, string>;
+    if (data.payment_status === "paid") {
+      await sendConfirmationOnce(key, data, meta);
+    }
     return {
       status: 200,
       body: {
