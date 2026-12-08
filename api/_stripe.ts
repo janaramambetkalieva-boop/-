@@ -3,6 +3,7 @@
 // Files starting with "_" are not exposed as routes by Vercel.
 import type { ApiResult } from "./_lib.js";
 import { sendPaidBookingEmails, type EmailResult } from "./_email.js";
+import { insertBooking, markBookingPaid } from "./_db.js";
 
 type Lang = "ru" | "tr";
 
@@ -163,6 +164,25 @@ export async function createCheckout(raw: unknown, origin: string): Promise<ApiR
         },
       };
     }
+    // Store the booking as "pending_payment"; it becomes "paid" once Stripe confirms.
+    // The booking data is also kept in the Stripe session metadata, so a DB hiccup
+    // here does not block the payment.
+    await insertBooking({
+      reference,
+      service_id: body.serviceId as string,
+      service_title: service.title[lang],
+      name,
+      phone,
+      email: email || null,
+      booking_date: date,
+      booking_time: time,
+      notes: notes || null,
+      lang,
+      status: "pending_payment",
+      amount_try: service.priceTry,
+      stripe_session_id: typeof data.id === "string" ? data.id : null,
+    });
+
     return { status: 200, body: { url: data.url, reference } };
   } catch (error: unknown) {
     console.error("Stripe request failed:", error instanceof Error ? error.message : error);
@@ -256,8 +276,14 @@ export async function checkoutStatus(sessionId: string | null): Promise<ApiResul
       return { status: 404, body: { error: "Session not found" } };
     }
     const meta = (data.metadata || {}) as Record<string, string>;
-    const emailStatus =
-      data.payment_status === "paid" ? await sendConfirmationOnce(key, data, meta) : null;
+    const isPaid = data.payment_status === "paid";
+    if (isPaid) {
+      await markBookingPaid(sessionId, {
+        amount_try: typeof data.amount_total === "number" ? data.amount_total / 100 : null,
+        email: customerEmailOf(data, meta),
+      });
+    }
+    const emailStatus = isPaid ? await sendConfirmationOnce(key, data, meta) : null;
     return {
       status: 200,
       body: {

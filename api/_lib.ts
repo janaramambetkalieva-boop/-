@@ -3,6 +3,7 @@
 // Files starting with "_" are not exposed as routes by Vercel.
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import { faqReply } from "./_faq.js";
+import { insertBooking, isDbConfigured } from "./_db.js";
 
 export interface ApiResult {
   status: number;
@@ -23,7 +24,9 @@ interface ChatRequestBody {
 interface BookingRequestBody {
   name?: string;
   phone?: string;
+  email?: string;
   service?: string;
+  serviceId?: string;
   date?: string;
   time?: string;
   notes?: string;
@@ -150,13 +153,17 @@ export async function handleChat(raw: unknown): Promise<ApiResult> {
   }
 }
 
-export function handleBooking(raw: unknown): ApiResult {
+export async function handleBooking(raw: unknown): Promise<ApiResult> {
   const body = (raw || {}) as BookingRequestBody;
-  const name = typeof body.name === "string" ? body.name.trim() : "";
-  const phone = typeof body.phone === "string" ? body.phone.trim() : "";
-  const service = typeof body.service === "string" ? body.service.trim() : "";
-  const date = typeof body.date === "string" ? body.date.trim() : "";
-  const time = typeof body.time === "string" ? body.time.trim() : "";
+  const name = typeof body.name === "string" ? body.name.trim().slice(0, 100) : "";
+  const phone = typeof body.phone === "string" ? body.phone.trim().slice(0, 40) : "";
+  const service = typeof body.service === "string" ? body.service.trim().slice(0, 200) : "";
+  const serviceId = typeof body.serviceId === "string" ? body.serviceId.trim().slice(0, 50) : "";
+  const emailRaw = typeof body.email === "string" ? body.email.trim().slice(0, 200) : "";
+  const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailRaw) ? emailRaw : "";
+  const notes = typeof body.notes === "string" ? body.notes.trim().slice(0, 400) : "";
+  const date = typeof body.date === "string" ? body.date.trim().slice(0, 20) : "";
+  const time = typeof body.time === "string" ? body.time.trim().slice(0, 10) : "";
   const lang = body.lang === "tr" ? "tr" : "ru";
 
   if (name.length < 2 || phone.length < 6 || !service || !date || !time) {
@@ -172,6 +179,36 @@ export function handleBooking(raw: unknown): ApiResult {
   }
 
   const reference = `MK-${Math.floor(1000 + Math.random() * 9000)}`;
+
+  if (isDbConfigured()) {
+    const saved = await insertBooking({
+      reference,
+      service_id: serviceId || null,
+      service_title: service,
+      name,
+      phone,
+      email: email || null,
+      booking_date: date,
+      booking_time: time,
+      notes: notes || null,
+      lang,
+      status: "confirmed",
+      amount_try: null,
+      stripe_session_id: null,
+    });
+    if (!saved) {
+      return {
+        status: 500,
+        body: {
+          error:
+            lang === "tr"
+              ? "Randevu kaydedilemedi. Lütfen tekrar deneyin veya 0544 106 57 56 numarasını arayın."
+              : "Не удалось сохранить запись. Попробуйте ещё раз или позвоните 0544 106 57 56.",
+        },
+      };
+    }
+  }
+
   return {
     status: 200,
     body: {

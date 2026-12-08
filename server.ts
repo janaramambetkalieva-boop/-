@@ -27,8 +27,8 @@ async function startServer() {
     res.status(result.status).json(result.body);
   });
 
-  app.post("/api/bookings", (req, res) => {
-    const result = handleBooking(req.body);
+  app.post("/api/bookings", async (req, res) => {
+    const result = await handleBooking(req.body);
     res.status(result.status).json(result.body);
   });
 

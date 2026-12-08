@@ -236,6 +236,8 @@ export function BookingAndMapSection({
           name: name.trim(),
           phone: phone.trim(),
           service: selectedService.title[lang],
+          serviceId: selectedService.id,
+          email: email.trim(),
           date,
           time,
           notes: notes.trim(),
