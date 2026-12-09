@@ -26,9 +26,16 @@ export interface BookingRow {
 }
 
 function config(): { url: string; key: string } | null {
-  const url = process.env.SUPABASE_URL?.trim().replace(/\/+$/, "");
+  const raw = process.env.SUPABASE_URL?.trim();
   const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)?.trim();
-  if (!url || !key) return null;
+  if (!raw || !key) return null;
+  // Accept "https://x.supabase.co", ".../rest/v1/", or with a trailing slash: keep only the origin.
+  let url = raw.replace(/\/+$/, "");
+  try {
+    url = new URL(raw).origin;
+  } catch {
+    /* leave as is; dbHealth reports an invalid URL */
+  }
   return { url, key };
 }
 
