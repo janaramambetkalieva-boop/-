@@ -27,7 +27,12 @@ export interface BookingRow {
 
 function config(): { url: string; key: string } | null {
   const raw = process.env.SUPABASE_URL?.trim();
-  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY)?.trim();
+  // Prefer a real server key; a publishable/anon key is only used as a last resort
+  // (it will be rejected by RLS, and /api/health reports it).
+  const candidates = [process.env.SUPABASE_SECRET_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY]
+    .map((k) => k?.trim())
+    .filter((k): k is string => !!k);
+  const key = candidates.find((k) => !k.startsWith("sb_publishable_")) ?? candidates[0];
   if (!raw || !key) return null;
   // Accept "https://x.supabase.co", ".../rest/v1/", or with a trailing slash: keep only the origin.
   let url = raw.replace(/\/+$/, "");
