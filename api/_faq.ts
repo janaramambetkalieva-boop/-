@@ -54,8 +54,8 @@ Usta Mehmet size özel modeli birebir belirler. Randevu: ${PHONE}.`,
   },
   {
     keywords: ["добрат", "доехат", "дойти", "где вы", "где наход", "адрес", "отель", "отеля", "отелей", "отелях", "как найти", "располож", "ulaş", "adres", "nerede", "otel", "konum", "yol tarifi", "nasıl gel"],
-    ru: `Мы находимся в Окурджаларе (Okurcalar Mahallesi, Аланья / Анталья), у прибрежной трассы D-400, рядом с отелями Алары и Окурджалара — от большинства отелей района можно дойти пешком или доехать на такси за несколько минут. Для точного маршрута напишите в WhatsApp ${PHONE} — пришлём геолокацию.`,
-    tr: `Okurcalar Mahallesi, Alanya / Antalya'dayız — sahil yolu D-400 üzerinde, Alara ve Okurcalar otellerine yakın. Bölgedeki otellerin çoğundan yürüyerek veya birkaç dakikalık taksi yolculuğuyla ulaşabilirsiniz. Tam konum için WhatsApp'tan ${PHONE} numarasına yazın, konum gönderelim.`,
+    ru: `Наш адрес: Atatürk Bulvarı No: 4AB, Окурджалар, 07400 Аланья / Анталья (на Google Maps — «Kuaför Mehmet Saç Tasarım Merkezi»). Маршрут можно открыть кнопкой «Открыть маршрут в Google Maps» под картой на этой странице. Если нужна помощь, напишите в WhatsApp ${PHONE}.`,
+    tr: `Adresimiz: Atatürk Bulvarı No: 4AB, Okurcalar, 07400 Alanya / Antalya (Google Haritalar'da "Kuaför Mehmet Saç Tasarım Merkezi"). Yol tarifi için bu sayfada haritanın altındaki "Google Haritalar'da Yol Tarifi Al" düğmesini kullanabilirsiniz. Yardım için WhatsApp: ${PHONE}.`,
   },
   {
     keywords: ["час", "время работ", "открыт", "работает", "работаете", "до скольки", "выходн", "saat", "açık", "kaçta", "çalışma"],
@@ -90,7 +90,7 @@ Usta Mehmet size özel modeli birebir belirler. Randevu: ${PHONE}.`,
   {
     keywords: ["запис", "брон", "свобод", "окошк", "randevu", "rezervasyon", "müsait"],
     ru: `Записаться можно тремя способами: через форму «Записаться» на этой странице, по телефону или в WhatsApp ${PHONE}. Мы работаем ежедневно с 09:00 до 22:00; можно прийти и без записи, но с ней надёжнее.`,
-    tr: `Randevu için: bu sayfadaki "Randevu" formu, telefon veya WhatsApp ${PHONE}. Her gün 09:00 – 22:00 açığız; randevusuz da gelebilirsiniz ama randevu daha garantilidir.`,
+    tr: `Randevu almak için bu sayfadaki "Randevu Al" formunu kullanabilir, bizi arayabilir veya WhatsApp'tan yazabilirsiniz: ${PHONE}. Her gün 09:00 – 22:00 arası açığız; randevusuz da gelebilirsiniz ama randevu almanız daha garantili olur.`,
   },
   {
     keywords: ["стрижк", "стричь", "постричь", "fade", "фейд", "фэйд", "кроп", "saç kes", "kesim", "kestir"],

@@ -96,7 +96,7 @@ function buildEmail(b: PaidBooking): { subject: string; html: string; text: stri
 <h1 style="margin:8px 0 6px;font-size:22px;color:#09090b">${escapeHtml(heading)}</h1>
 <p style="margin:0;color:#4a4740;font-size:14px;line-height:1.5">${escapeHtml(intro)}</p></td></tr>
 <tr><td style="padding:12px 28px"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-top:1px solid #eee;border-bottom:1px solid #eee">${rowsHtml}</table></td></tr>
-<tr><td style="padding:8px 28px 28px;color:#4a4740;font-size:13px;line-height:1.5">${escapeHtml(footer)}<br>Okurcalar, Alanya / Antalya</td></tr>
+<tr><td style="padding:8px 28px 28px;color:#4a4740;font-size:13px;line-height:1.5">${escapeHtml(footer)}<br>Atatürk Bulvarı No: 4AB, Okurcalar, 07400 Alanya / Antalya<br><a href="https://maps.app.goo.gl/RP8V84JTJqWn7yv47" style="color:#b8922a">Google Maps</a></td></tr>
 </table></td></tr></table></body></html>`;
 
   const text = [heading, intro, "", ...rows.map(([l, v]) => `${l}: ${v}`), "", footer].join("\n");

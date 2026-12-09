@@ -27,10 +27,10 @@ export const STUDIO_INFO = {
   whatsappUrl: "https://wa.me/905441065756",
   telUrl: "tel:+905441065756",
   hours: "09:00 – 22:00",
+  // Kuaför Mehmet Saç Tasarım Merkezi, Atatürk Bulvarı No: 4AB, Okurcalar, 07400 Alanya/Antalya
   mapIframeSrc:
-    "https://maps.google.com/maps?q=Okurcalar,+Alanya,+Antalya,+Turkey&t=&z=14&ie=UTF8&iwloc=&output=embed",
-  mapExternalUrl:
-    "https://www.google.com/maps/search/?api=1&query=Okurcalar+Alanya+Antalya+Turkey",
+    "https://maps.google.com/maps?q=Kuaf%C3%B6r+Mehmet+Sa%C3%A7+Tasar%C4%B1m+Merkezi,+Atat%C3%BCrk+Bulvar%C4%B1+No+4AB,+Okurcalar,+07400+Alanya%2FAntalya&t=&z=17&ie=UTF8&iwloc=&output=embed",
+  mapExternalUrl: "https://maps.app.goo.gl/RP8V84JTJqWn7yv47",
 };
 
 export const SERVICES: BarberService[] = [
@@ -47,7 +47,7 @@ export const SERVICES: BarberService[] = [
     },
     description: {
       ru: "Индивидуальный подбор формы по геометрии лица, плавный переход нуля, мытьё головы и укладка матовой глиной.",
-      tr: "Yüz anatomisine özel kesim, sıfır geçişli kusursuz fade, saç yıkama ve profesyonel mat şekillendirme.",
+      tr: "Yüz hatlarınıza uygun kişiye özel kesim, sıfırdan başlayan kusursuz fade geçişi, saç yıkama ve mat wax ile profesyonel şekillendirme.",
     },
   },
   {
@@ -63,7 +63,7 @@ export const SERVICES: BarberService[] = [
     },
     description: {
       ru: "Чёткая линия бритвой, выравнивание объёма ножницами, распаривание эвкалиптовым полотенцем и уход маслом.",
-      tr: "Ustura ile net hatlar, makasla form verme, okaliptüs buharlı sıcak havlu kompresi ve besleyici sakal yağı.",
+      tr: "Ustura ile net sakal hatları, makasla şekillendirme, okaliptüslü sıcak havlu kompresi ve besleyici sakal yağı.",
     },
   },
   {
@@ -79,7 +79,7 @@ export const SERVICES: BarberService[] = [
     },
     description: {
       ru: "Двухэтапное классическое турецкое бритьё с густой пеной барсучьей кистью, ледяным тоником и успокаивающим бальзамом.",
-      tr: "Porsuk kılı fırça ile yoğun köpük, iki aşamalı ustura tıraşı, soğuk havlu şoku ve yatıştırıcı balsam bakımı.",
+      tr: "Porsuk kılı fırçayla yoğun köpük, iki aşamalı klasik ustura tıraşı, serinletici soğuk havlu ve yatıştırıcı balsam.",
     },
   },
   {
@@ -95,7 +95,7 @@ export const SERVICES: BarberService[] = [
     },
     description: {
       ru: "Стрижка, архитектура бороды, паровая терапия, чёрная детокс-маска, удаление нежелательных волос воском, массаж головы и плеч.",
-      tr: "Saç kesimi, sakal tasarımı, buhar terapisi, siyah detoks maske, kulak-burun ağda, baş ve omuz masajı eşliğinde tam bakım.",
+      tr: "Saç kesimi, sakal tasarımı, buhar terapisi, siyah detoks maskesi, kulak ve burun ağdası, baş ve omuz masajıyla eksiksiz bakım.",
     },
   },
   {
@@ -111,7 +111,7 @@ export const SERVICES: BarberService[] = [
     },
     description: {
       ru: "Очищение пор чёрной угольной маской, тонизирующий крио-компресс и расслабляющий массаж шейно-воротниковой зоны.",
-      tr: "Aktif karbon siyah maske ile gözenek temizliği, serinletici tonik ve boyun-omuz rahatlatıcı masaj.",
+      tr: "Aktif karbonlu siyah maske ile gözenek temizliği, serinletici tonik ve rahatlatıcı boyun-omuz masajı.",
     },
   },
   {
@@ -127,7 +127,7 @@ export const SERVICES: BarberService[] = [
     },
     description: {
       ru: "Две последовательные или параллельные стрижки для комфортного семейного визита во время отдыха или жизни в Окурджаларе.",
-      tr: "Baba ve oğul için konforlu, özenli çift kesim deneyimi; tatil ve günlük stiliniz için ideal uyum.",
+      tr: "Baba ve oğul için aynı seansta özenle yapılan iki kesim; tatilde de günlük hayatta da şık bir görünüm.",
     },
   },
 ];
@@ -137,11 +137,11 @@ export const TESTIMONIALS: Testimonial[] = [
     name: "Алексей Соколов",
     role: {
       ru: "Гость отеля в Окурджаларе · Москва",
-      tr: "Okurcalar Tatil Misafiri · Moskova",
+      tr: "Okurcalar'da Tatilci · Moskova",
     },
     quote: {
       ru: "Раньше в курортных районах сложно было найти по-настоящему чистый fade. Мехмет с первой минуты понял задачу на русском, сделал идеальный переход и королевское бритьё — теперь захожу в каждый приезд в Аланью.",
-      tr: "Tatil bölgelerinde gerçekten temiz bir fade bulmak zordu. Mehmet Bey Rusça olarak isteğimi hemen anladı, kusursuz geçiş ve sıcak havlu tıraşı yaptı — Alanya’ya her gelişimde tek adresim.",
+      tr: "Tatil bölgelerinde gerçekten temiz bir fade bulmak zordu. Mehmet Bey ne istediğimi Rusça hemen anladı; kusursuz bir geçiş ve sıcak havlu tıraşı yaptı. Alanya’ya her gelişimde ilk adresim.",
     },
   },
   {
@@ -152,7 +152,7 @@ export const TESTIMONIALS: Testimonial[] = [
     },
     quote: {
       ru: "Четвертый год доверяю форму бороды и стрижку только Мехмету Катланчу. Стерильный инструмент, спокойная атмосфера без спешки и точный результат к любой деловой встрече.",
-      tr: "Dört yıldır saç ve sakal formumu yalnızca Mehmet Katlanc’a emanet ediyorum. Steril ekipman, acele etmeyen sakin atmosfer ve her zaman aynı yüksek kalite.",
+      tr: "Dört yıldır saç ve sakal formumu yalnızca Mehmet Katlanc’a emanet ediyorum. Steril ekipman, acelesiz ve sakin bir ortam, her seferinde aynı yüksek kalite.",
     },
   },
 ];
@@ -241,8 +241,8 @@ export const COPY = {
         newBooking: "Создать ещё одну запись",
       },
       map: {
-        title: "Окурджалар, Аланья — на карте",
-        address: "Okurcalar Mahallesi, трасса D-400, Аланья / Анталья, Турция",
+        title: "Мы на карте",
+        address: "Kuaför Mehmet Saç Tasarım Merkezi, Atatürk Bulvarı No: 4AB, Окурджалар, 07400 Аланья / Анталья",
         openMaps: "Открыть маршрут в Google Maps",
         callNow: "Позвонить: 0544 106 57 56",
       },
@@ -276,10 +276,10 @@ export const COPY = {
     },
     hero: {
       location: "Okurcalar · Alanya · Antalya",
-      headline: "Okurcalar’da Erkek Stilinin Zirvesi",
+      headline: "Okurcalar’da Usta Ellerde Erkek Bakımı",
       subheadline:
-        "Usta Mehmet Katlanc’tan siyah mermer ve altın dokunuşlu lüks berber deneyimi. Kişiye özel saç kesimi, keskin sakal tasarımı ve geleneksel sıcak havlu tıraşı.",
-      primaryCta: "Online Randevu Al",
+        "Usta berber Mehmet Katlanc’ın salonunda kişiye özel saç kesimi, sakal tasarımı ve geleneksel sıcak havlu tıraşı. Siyah mermer ve altın detaylarla şık, sakin bir ortam.",
+      primaryCta: "Randevu Al",
       aiCta: "AI Danışmana Sor",
       imageAlt: "Okurcalar Alanya Mehmet Katlanc lüks siyah ve altın berber salonu iç mekanı",
       specs: [
@@ -301,14 +301,14 @@ export const COPY = {
         vip: "VIP & Bakım",
       },
       durationUnit: "dk",
-      bookThis: "Seç",
+      bookThis: "Randevu Al",
       fadeAlt: "Hassas Skin Fade saç kesimi ve sakal şekillendirme",
       shaveAlt: "Sıcak havlulu geleneksel Türk ustura tıraşı ritüeli",
     },
     master: {
       kicker: "Usta & Felsefe",
       heading: "Mehmet Katlanc",
-      bio: "Türkiye’de 12 yılı aşkın ustalık deneyimi. Okurcalar’daki stüdyosunda Mehmet Katlanc, modern Avrupa fade geometrisini geleneksel Türk buhar ve sıcak havlu tıraşı kültürüyle birleştiriyor.",
+      bio: "Türkiye’de 12 yılı aşkın ustalık deneyimi. Okurcalar’daki salonunda Mehmet Katlanc, modern Avrupa fade geometrisini geleneksel Türk buhar ve sıcak havlu tıraşı kültürüyle birleştiriyor.",
       pillars: [
         {
           title: "01. Hijyen ve Çelik Hassasiyeti",
@@ -328,9 +328,9 @@ export const COPY = {
     },
     booking: {
       kicker: "Online Randevu & Konum",
-      heading: "Salonu Ziyaret Edin",
+      heading: "Randevu Al",
       subtitle:
-        "Size uygun tarih ve saati seçin veya doğrudan 0544 106 57 56 numarasından bize ulaşın.",
+        "Size uygun tarihi ve saati seçin ya da doğrudan 0544 106 57 56 numarasından bize ulaşın.",
       form: {
         nameLabel: "Adınız Soyadınız",
         namePlaceholder: "Örn. Murat Demir",
@@ -339,18 +339,18 @@ export const COPY = {
         serviceLabel: "Hizmet Seçimi",
         dateLabel: "Tarih",
         timeLabel: "Tercih Edilen Saat",
-        notesLabel: "Notunuz (İsteğe Bağlı)",
-        notesPlaceholder: "Örn. Skin fade kesim, sakal düzeltme",
-        submit: "Randevuyu Onayla",
+        notesLabel: "Notunuz (isteğe bağlı)",
+        notesPlaceholder: "Örn. skin fade kesim, sakal düzeltme",
+        submit: "Randevu Al",
         submitting: "Kaydediliyor...",
-        successTitle: "Randevu Talebiniz Alındı",
-        successText: "Randevu Referans Kodunuz",
-        whatsappConfirm: "Detayları WhatsApp ile Gönder",
-        newBooking: "Yeni Randevu Oluştur",
+        successTitle: "Randevunuz Alındı",
+        successText: "Randevu Kodunuz",
+        whatsappConfirm: "Bilgileri WhatsApp ile Gönder",
+        newBooking: "Yeni Randevu Al",
       },
       map: {
-        title: "Okurcalar, Alanya — Harita Konumu",
-        address: "Okurcalar Mahallesi, D-400 Karayolu Üzeri, Alanya / Antalya",
+        title: "Salonumuz Haritada",
+        address: "Kuaför Mehmet Saç Tasarım Merkezi, Atatürk Bulvarı No: 4AB, Okurcalar, 07400 Alanya / Antalya",
         openMaps: "Google Haritalar’da Yol Tarifi Al",
         callNow: "Hemen Ara: 0544 106 57 56",
       },
@@ -362,7 +362,7 @@ export const COPY = {
       placeholder: "Saç kesimi, fiyatlar veya adres hakkında sorun...",
       send: "Gönder",
       welcome:
-        "Merhaba! Okurcalar, Alanya’daki Mehmet Katlanc Barbershop’un yapay zeka danışmanıyım. Yüz tipinize uygun saç-sakal modeli önerebilir, fiyatlarımızı paylaşabilir veya 0544 106 57 56 üzerinden randevu için yardımcı olabilirim.",
+        "Merhaba! Okurcalar, Alanya’daki Mehmet Katlanc Barbershop’un dijital danışmanıyım. Yüz şeklinize uygun saç ve sakal modeli önerebilir, fiyatlarımızı paylaşabilir veya randevu almanıza yardımcı olabilirim (0544 106 57 56).",
       quickPrompts: [
         "Yüz şeklime göre hangi saç kesimi yakışır?",
         "VIP bakım paketinde neler var ve fiyatı nedir?",

@@ -100,7 +100,7 @@ export function AiConcierge({ lang, isOpen, onOpenChange }: AiConciergeProps) {
     } catch {
       setError(
         lang === "tr"
-          ? "Bağlantı hatası. 0544 106 57 56 numarasından ulaşabilirsiniz."
+          ? "Bağlantı hatası. Bize 0544 106 57 56 numarasından ulaşabilirsiniz."
           : "Ошибка сети. Вы можете связаться с нами по номеру 0544 106 57 56."
       );
     } finally {

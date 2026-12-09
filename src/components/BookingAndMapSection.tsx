@@ -65,7 +65,7 @@ export function BookingAndMapSection({
     if (payment === "cancelled") {
       setError(
         lang === "tr"
-          ? "Ödeme iptal edildi. Tekrar deneyebilir veya ödemesiz randevu alabilirsiniz."
+          ? "Ödeme iptal edildi. Tekrar deneyebilir veya ödemeyi salonda yapmak üzere randevu alabilirsiniz."
           : "Оплата отменена. Можно попробовать снова или записаться без оплаты."
       );
       cleanUrl();
@@ -114,7 +114,7 @@ export function BookingAndMapSection({
             setEmailInfo(tr ? `Onay e-postası gönderildi: ${to}` : `Письмо с подтверждением отправлено на ${to}`);
             break;
           case "not_configured":
-            setEmailInfo(tr ? "E-posta gönderimi yapılandırılmamış." : "Отправка писем не настроена на сервере.");
+            setEmailInfo(tr ? "E-posta gönderimi henüz ayarlanmadı." : "Отправка писем не настроена на сервере.");
             break;
           case "no_email":
             setEmailInfo(tr ? "E-posta adresi belirtilmedi." : "Email не указан, письмо не отправлено.");
@@ -122,7 +122,7 @@ export function BookingAndMapSection({
           case "failed":
             setEmailInfo(
               tr
-                ? `E-posta gönderilemedi: ${to}. Rezervasyonunuz geçerlidir.`
+                ? `E-posta gönderilemedi: ${to}. Randevunuz yine de geçerlidir.`
                 : `Не удалось отправить письмо на ${to}. Запись при этом действительна.`
             );
             break;
@@ -154,7 +154,7 @@ export function BookingAndMapSection({
     if (name.trim().length < 2) {
       setError(
         lang === "tr"
-          ? "Lütfen en az 2 karakterlik adınızı girin."
+          ? "Lütfen adınızı girin (en az 2 karakter)."
           : "Пожалуйста, введите имя (минимум 2 символа)."
       );
       return false;
@@ -178,7 +178,7 @@ export function BookingAndMapSection({
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       setError(
         lang === "tr"
-          ? "Online ödeme için onay gönderebilmemiz adına geçerli bir e-posta girin."
+          ? "Online ödeme onayı için lütfen geçerli bir e-posta adresi girin."
           : "Для онлайн-оплаты укажите корректный email — на него придёт подтверждение."
       );
       return;
@@ -329,7 +329,7 @@ export function BookingAndMapSection({
                         <span className="inline-flex items-center gap-2 text-[#9E978B]">
                           <CreditCard className="w-4 h-4 text-[#D4AF37]" />
                           {lang === "tr"
-                            ? "Online ödendi (test modu)"
+                            ? "Online ödeme alındı (test modu)"
                             : "Оплачено онлайн (тестовый режим)"}
                         </span>
                         <span className="font-semibold text-[#E8C872] tabular-nums">
@@ -538,13 +538,13 @@ export function BookingAndMapSection({
                         ? "Ödeme sayfası açılıyor..."
                         : "Открываем страницу оплаты..."
                       : lang === "tr"
-                        ? `Randevu al ve online öde — ${selectedService.priceTry.toLocaleString("tr-TR")} ₺`
+                        ? `Randevu Al ve Online Öde — ${selectedService.priceTry.toLocaleString("tr-TR")} ₺`
                         : `Записаться и оплатить онлайн — ${selectedService.priceTry.toLocaleString("ru-RU")} ₺`}
                   </span>
                 </button>
                 <p className="text-[11px] text-[#7D776C] text-center">
                   {lang === "tr"
-                    ? "Stripe test modu: gerçek ödeme alınmaz. Test kartı 4242 4242 4242 4242."
+                    ? "Stripe test modu: gerçek ödeme alınmaz. Test kartı: 4242 4242 4242 4242."
                     : "Тестовый режим Stripe: реальные деньги не списываются. Тестовая карта 4242 4242 4242 4242."}
                 </p>
               </form>

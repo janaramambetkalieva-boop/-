@@ -41,7 +41,7 @@ Key Studio Facts:
 - Phone / WhatsApp: 0544 106 57 56 (+90 544 106 57 56).
 - Working Hours: Daily (Monday - Sunday), 09:00 - 22:00.
 - Languages spoken in the studio: Turkish (Türkçe) and Russian (Русский), plus basic English.
-- Location: Okurcalar Mahallesi, Alanya / Antalya, Turkey. Walk-ins welcome, reservations recommended.
+- Location: Atatürk Bulvarı No: 4AB, Okurcalar, 07400 Alanya / Antalya, Turkey (listed on Google Maps as "Kuaför Mehmet Saç Tasarım Merkezi"). Walk-ins welcome, reservations recommended.
 
 Services & Reference Pricing:
 1. Signature Skin Fade & Classic Cut (Фирменная стрижка и Skin Fade / İmza Saç Kesimi & Skin Fade): 45 min · 900 ₺ (~€25)
@@ -56,7 +56,7 @@ Behavior Rules:
 - Keep answers warm, refined, concise (2–4 crisp sentences or short clean bullets), and genuinely helpful.
 - Give tailored haircut & beard style advice based on face shape, hair texture, or coastal Alanya weather when asked.
 - Invite guests to book directly via the booking form on the page or call/WhatsApp 0544 106 57 56.
-- Never invent fake addresses beyond Okurcalar, Alanya, and never fabricate discounts unless described as standard studio hospitality (complimentary Turkish tea, espresso, or cold towel refresh).
+- Never invent addresses other than the one above, and never fabricate discounts unless described as standard studio hospitality (complimentary Turkish tea, espresso, or cold towel refresh).
 `;
 
 function createAiClient(): GoogleGenAI | null {
