@@ -48,6 +48,62 @@ function headers(key: string): Record<string, string> {
   return h;
 }
 
+/**
+ * Diagnostics for /api/health: is the DB configured and can the server read the
+ * bookings table? Returns only status codes / Supabase error codes, never secrets.
+ */
+export async function dbHealth(): Promise<Record<string, unknown>> {
+  const cfg = config();
+  if (!cfg) return { configured: false };
+  let host = "";
+  try {
+    host = new URL(cfg.url).host;
+  } catch {
+    return { configured: true, ok: false, problem: "SUPABASE_URL is not a valid URL" };
+  }
+  const keyType = cfg.key.startsWith("eyJ")
+    ? "jwt"
+    : cfg.key.startsWith("sb_secret_")
+      ? "sb_secret"
+      : cfg.key.startsWith("sb_publishable_")
+        ? "sb_publishable (wrong key: use service_role / secret)"
+        : "unknown";
+  try {
+    const response = await fetch(`${cfg.url}/rest/v1/bookings?select=id&limit=1`, {
+      headers: headers(cfg.key),
+    });
+    const text = await response.text();
+    let code: string | undefined;
+    let message: string | undefined;
+    try {
+      const parsed = JSON.parse(text);
+      if (parsed && !Array.isArray(parsed)) {
+        code = parsed.code;
+        message = parsed.message;
+      }
+    } catch {
+      /* not JSON */
+    }
+    return {
+      configured: true,
+      host,
+      keyType,
+      ok: response.ok,
+      httpStatus: response.status,
+      ...(code ? { code } : {}),
+      ...(message ? { message: String(message).slice(0, 200) } : {}),
+    };
+  } catch (error: unknown) {
+    return {
+      configured: true,
+      host,
+      keyType,
+      ok: false,
+      problem: error instanceof Error ? error.message : "request failed",
+    };
+  }
+}
+
 /** Inserts a booking. Returns true on success; never throws. */
 export async function insertBooking(row: BookingRow): Promise<boolean> {
   const cfg = config();
