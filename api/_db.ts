@@ -26,7 +26,8 @@ export interface BookingRow {
 }
 
 function config(): { url: string; key: string } | null {
-  const raw = process.env.SUPABASE_URL?.trim();
+  // The Vercel ↔ Supabase integration sets SUPABASE_URL and NEXT_PUBLIC_SUPABASE_URL.
+  const raw = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim();
   // Prefer a real server key; a publishable/anon key is only used as a last resort
   // (it will be rejected by RLS, and /api/health reports it).
   const candidates = [process.env.SUPABASE_SECRET_KEY, process.env.SUPABASE_SERVICE_ROLE_KEY]
